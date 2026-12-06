@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>G0661 – Avalanche Route | 2D Survival Game</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Persistent animated background canvas for menus -->
+    <canvas id="menu-bg-canvas" aria-hidden="true"></canvas>
+
+    <!-- MAIN MENU SCREEN -->
+    <section id="screen-menu" class="screen active" aria-label="Main Menu">
+      <div class="menu-card glass-panel">
+        <div class="game-badge">PROJECT G0661</div>
+        <img src="assets/backgrounds/mountain-emblem.svg" alt="" class="menu-emblem" />
+        <h1 class="game-title">AVALANCHE ROUTE</h1>
+        <p class="game-subtitle">2D Alpine Survival &amp; Route Strategy</p>
+
+        <div class="menu-actions">
+          <button id="btn-start-game" class="btn btn-primary btn-lg">Start Game</button>
+          <button id="btn-level-select" class="btn btn-secondary">Level Selection</button>
+          <button id="btn-how-to-play" class="btn btn-secondary">How to Play</button>
+          <button id="btn-sound-settings" class="btn btn-secondary">Sound Settings</button>
+          <button id="btn-credits" class="btn btn-ghost">Credits</button>
+        </div>
+
+        <div class="menu-footer-stats" id="menu-progress-summary">
+          Progress: <span id="menu-unlocked-count">1</span>/4 Levels Unlocked
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL SELECTION SCREEN -->
+    <section id="screen-levels" class="screen" aria-label="Level Selection">
+      <div class="panel-container glass-panel">
+        <header class="panel-header">
+          <div>
+            <span class="game-badge">G0661 CAMPAIGN</span>
+            <h2>Select Expedition Level</h2>
+          </div>
+          <button class="btn btn-ghost btn-sm" data-nav="menu">Back to Menu</button>
+        </header>
+
+        <div id="level-cards-grid" class="level-cards-grid">
+          <!-- Populated dynamically by src/hud.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW TO PLAY SCREEN -->
+    <section id="screen-howto" class="screen" aria-label="How to Play">
+      <div class="panel-container glass-panel wide-panel">
+        <header class="panel-header">
+          <div>
+            <span class="game-badge">SURVIVAL MANUAL</span>
+            <h2>How to Play</h2>
+          </div>
+          <button class="btn btn-ghost btn-sm" data-nav="menu">Back to Menu</button>
+        </header>
+
+        <div class="howto-grid">
+          <div class="howto-block">
+            <h3>1. Core Mechanic: Terrain Selection</h3>
+            <p>
+              Navigate from the trailhead to the safe shelter or rescue beacon. Every tile carries an
+              <strong>Avalanche Exposure</strong> risk. Choosing safer paths minimizes exposure and earns higher scores.
+            </p>
+            <ul class="terrain-legend">
+              <li><span class="dot safe"></span><strong>Safe Terrain:</strong> +5 Exposure &bull; +120 pts</li>
+              <li><span class="dot moderate"></span><strong>Moderate Terrain:</strong> +20 Exposure &bull; +40 pts</li>
+              <li><span class="dot dangerous"></span><strong>Dangerous Terrain:</strong> +50 Exposure &bull; -60 pts</li>
+              <li><span class="dot avalanche"></span><strong>Avalanche Zone:</strong> +90 Exposure &bull; -150 pts &amp; HP loss</li>
+            </ul>
+          </div>
+
+          <div class="howto-block">
+            <h3>2. Controls</h3>
+            <ul class="controls-list">
+              <li><strong>Desktop Mouse:</strong> Hover adjacent tiles to inspect danger; click to select &amp; move.</li>
+              <li><strong>Keyboard:</strong> Use <kbd>WASD</kbd> or <kbd>Arrow Keys</kbd> to aim a direction, then press <kbd>Space</kbd> (or press the same key again) to confirm move.</li>
+              <li><strong>Scanner (Levels 3–4):</strong> Press <kbd>E</kbd> / <kbd>F</kbd> or tap <em>Scan</em> to reveal storm-hidden terrain.</li>
+              <li><strong>Pause:</strong> Press <kbd>Esc</kbd> or click Pause in the HUD.</li>
+              <li><strong>Mobile / Touch:</strong> Tap an adjacent tile once to preview danger, tap again (or tap Confirm / D-Pad) to move.</li>
+            </ul>
+          </div>
+
+          <div class="howto-block">
+            <h3>3. Hazards &amp; Survival Resources</h3>
+            <p>
+              Avoid <strong>Moving Snow Blocks</strong>, <strong>Falling Ice</strong>, and pulsing <strong>Avalanche Zones</strong>.
+              Collect glowing <strong>Supply Packs</strong> for bonus points, exposure relief, stamina, and extra scan charges.
+              In Level 3, manage your <strong>Warmth / Stamina</strong> and storm visibility; in Level 4, outrun the advancing <strong>Avalanche Wall</strong>!
+            </p>
+          </div>
+        </div>
+
+        <div class="panel-footer">
+          <button class="btn btn-primary" data-nav="levels">Choose a Level</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOUND SETTINGS SCREEN -->
+    <section id="screen-settings" class="screen" aria-label="Sound Settings">
+      <div class="panel-container glass-panel narrow-panel">
+        <header class="panel-header">
+          <div>
+            <span class="game-badge">AUDIO &amp; PREFERENCES</span>
+            <h2>Sound Settings</h2>
+          </div>
+          <button class="btn btn-ghost btn-sm" data-nav="menu">Back to Menu</button>
+        </header>
+
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>Sound Effects (SFX)</span>
+            <input type="checkbox" id="opt-sfx-enabled" checked />
+          </label>
+          <label class="setting-row">
+            <span>Background Music &amp; Wind</span>
+            <input type="checkbox" id="opt-music-enabled" checked />
+          </label>
+          <label class="setting-row column-row">
+            <div class="row-top">
+              <span>Master Volume</span>
+              <span id="opt-volume-label">75%</span>
+            </div>
+            <input type="range" id="opt-master-volume" min="0" max="100" value="75" />
+          </label>
+          <div class="setting-row">
+            <span>Test Audio Feedback</span>
+            <button id="btn-test-sound" class="btn btn-secondary btn-sm">Play Test Tone</button>
+          </div>
+        </div>
+
+        <div class="panel-footer split-footer">
+          <button id="btn-reset-progress" class="btn btn-danger btn-sm">Reset Saved Progress</button>
+          <button class="btn btn-primary" data-nav="menu">Done</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CREDITS SCREEN -->
+    <section id="screen-credits" class="screen" aria-label="Credits">
+      <div class="panel-container glass-panel narrow-panel">
+        <header class="panel-header">
+          <div>
+            <span class="game-badge">ABOUT</span>
+            <h2>Credits</h2>
+          </div>
+          <button class="btn btn-ghost btn-sm" data-nav="menu">Back to Menu</button>
+        </header>
+
+        <div class="credits-body">
+          <h3>Project G0661 – Avalanche Route</h3>
+          <p>A 2D alpine survival &amp; tactical route-selection game built with HTML5 Canvas, CSS3, and Vanilla JavaScript.</p>
+          <ul class="credits-list">
+            <li><strong>Genre:</strong> 2D Survival Adventure</li>
+            <li><strong>Core Mechanic:</strong> Dynamic Avalanche Exposure &amp; Route Selection</li>
+            <li><strong>Levels:</strong> 4 Progressive Alpine Expeditions</li>
+            <li><strong>Graphics &amp; Audio:</strong> Custom 2D Canvas Engine &amp; Web Audio Synthesizer</li>
+            <li><strong>Built With:</strong> Google Antigravity</li>
+          </ul>
+        </div>
+
+        <div class="panel-footer">
+          <button class="btn btn-primary" data-nav="menu">Back to Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAMEPLAY SCREEN -->
+    <section id="screen-game" class="screen game-screen" aria-label="Gameplay">
+      <!-- Top HUD -->
+      <header class="game-hud" id="game-hud">
+        <div class="hud-group hud-level">
+          <span class="hud-label" id="hud-level-tag">LVL 1</span>
+          <strong class="hud-title" id="hud-level-name">Mountain Training</strong>
+          <span class="hud-objective" id="hud-objective">Reach the Rescue Flag</span>
+        </div>
+
+        <div class="hud-metrics">
+          <div class="hud-stat">
+            <span class="hud-label">SCORE</span>
+            <strong id="hud-score">0</strong>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">EXPOSURE</span>
+            <strong id="hud-exposure">0</strong>
+            <span class="risk-pill risk-low" id="hud-risk-badge">LOW RISK</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">TIME</span>
+            <strong id="hud-time">∞</strong>
+          </div>
+          <div class="hud-stat hud-bar-stat">
+            <span class="hud-label">SURVIVAL HP</span>
+            <div class="meter-track"><div class="meter-fill hp-fill" id="hud-hp-bar"></div></div>
+            <span class="meter-num" id="hud-hp-text">100%</span>
+          </div>
+          <div class="hud-stat hud-bar-stat" id="hud-stamina-wrap">
+            <span class="hud-label">WARMTH</span>
+            <div class="meter-track"><div class="meter-fill stamina-fill" id="hud-stamina-bar"></div></div>
+            <span class="meter-num" id="hud-stamina-text">100%</span>
+          </div>
+          <div class="hud-stat hud-bar-stat">
+            <span class="hud-label">PROGRESS</span>
+            <div class="meter-track"><div class="meter-fill progress-fill" id="hud-progress-bar"></div></div>
+            <span class="meter-num" id="hud-progress-text">0%</span>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <button id="btn-hud-mute" class="btn btn-icon" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+          <button id="btn-hud-restart" class="btn btn-secondary btn-sm">Restart</button>
+          <button id="btn-hud-pause" class="btn btn-primary btn-sm">Pause</button>
+        </div>
+      </header>
+
+      <!-- Main Canvas Viewport -->
+      <main class="canvas-stage" id="canvas-stage">
+        <canvas id="game-canvas" aria-label="Avalanche Route Game Board"></canvas>
+
+        <!-- Contextual Tutorial / Storm / Avalanche Banner -->
+        <div id="hud-banner" class="hud-banner hidden" role="status"></div>
+
+        <!-- Terrain Inspector Strip -->
+        <div id="terrain-inspector" class="terrain-inspector">
+          <span class="inspector-badge" id="insp-badge">READY</span>
+          <span class="inspector-name" id="insp-name">Select an adjacent tile</span>
+          <span class="inspector-detail" id="insp-detail">Hover, click, or use WASD / Arrows + Space</span>
+        </div>
+
+        <!-- Touch / Action Bar for Mobile & Quick Actions -->
+        <div id="touch-controls" class="touch-controls">
+          <div class="dpad">
+            <button class="dpad-btn dpad-up" data-dir="up" aria-label="Select Up">▲</button>
+            <button class="dpad-btn dpad-left" data-dir="left" aria-label="Select Left">◀</button>
+            <button class="dpad-btn dpad-confirm" id="btn-touch-confirm" aria-label="Confirm Move">GO</button>
+            <button class="dpad-btn dpad-right" data-dir="right" aria-label="Select Right">▶</button>
+            <button class="dpad-btn dpad-down" data-dir="down" aria-label="Select Down">▼</button>
+          </div>
+          <button id="btn-scan-ability" class="btn btn-scan hidden" title="Scan nearby terrain (E)">
+            📡 SCAN (<span id="hud-scan-charges">0</span>)
+          </button>
+        </div>
+
+        <!-- LEVEL STARTING OVERLAY -->
+        <div id="overlay-level-start" class="game-overlay hidden">
+          <div class="overlay-card glass-panel">
+            <span class="game-badge" id="start-level-badge">LEVEL 1</span>
+            <h2 id="start-level-title">Mountain Training</h2>
+            <p id="start-level-desc" class="overlay-desc"></p>
+            <div class="overlay-meta" id="start-level-meta"></div>
+            <button id="btn-begin-level" class="btn btn-primary btn-lg">Begin Expedition</button>
+          </div>
+        </div>
+
+        <!-- PAUSE OVERLAY -->
+        <div id="overlay-pause" class="game-overlay hidden">
+          <div class="overlay-card glass-panel narrow-overlay">
+            <span class="game-badge">EXPEDITION PAUSED</span>
+            <h2>Game Paused</h2>
+            <p class="overlay-desc">Timer, obstacles, and avalanche progression are halted.</p>
+            <div class="overlay-actions">
+              <button id="btn-resume" class="btn btn-primary btn-lg">Resume</button>
+              <button id="btn-pause-restart" class="btn btn-secondary">Restart Level</button>
+              <button id="btn-pause-menu" class="btn btn-ghost">Main Menu</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- LEVEL COMPLETED OVERLAY -->
+        <div id="overlay-complete" class="game-overlay hidden">
+          <div class="overlay-card glass-panel">
+            <span class="game-badge success-badge">ROUTE CLEARED</span>
+            <h2 id="complete-title">Level Completed!</h2>
+            <p id="complete-subtitle" class="overlay-desc"></p>
+            <div class="results-grid" id="complete-stats"></div>
+            <div class="overlay-actions row-actions">
+              <button id="btn-next-level" class="btn btn-primary btn-lg">Next Level</button>
+              <button id="btn-complete-replay" class="btn btn-secondary">Replay</button>
+              <button id="btn-complete-menu" class="btn btn-ghost">Main Menu</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- GAME OVER OVERLAY -->
+        <div id="overlay-gameover" class="game-overlay hidden">
+          <div class="overlay-card glass-panel">
+            <span class="game-badge danger-badge">EXPEDITION FAILED</span>
+            <h2>Game Over</h2>
+            <p id="gameover-reason" class="overlay-desc"></p>
+            <div class="results-grid" id="gameover-stats"></div>
+            <div class="overlay-actions row-actions">
+              <button id="btn-gameover-retry" class="btn btn-primary btn-lg">Try Again</button>
+              <button id="btn-gameover-levels" class="btn btn-secondary">Level Select</button>
+              <button id="btn-gameover-menu" class="btn btn-ghost">Main Menu</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- FINAL VICTORY OVERLAY -->
+        <div id="overlay-victory" class="game-overlay hidden">
+          <div class="overlay-card glass-panel victory-card">
+            <span class="game-badge victory-badge">PROJECT G0661 COMPLETE</span>
+            <h2 class="victory-title">GAME COMPLETED!</h2>
+            <p class="overlay-desc">
+              Incredible survival! You navigated every hazardous ridge, outlasted the blizzard, and outran the final avalanche to reach rescue.
+            </p>
+            <div class="results-grid" id="victory-summary-stats"></div>
+            <div class="victory-levels-list" id="victory-levels-list"></div>
+            <div class="overlay-actions row-actions">
+              <button id="btn-victory-again" class="btn btn-primary btn-lg">Play Again</button>
+              <button id="btn-victory-menu" class="btn btn-secondary">Main Menu</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <!-- Modular Vanilla JS Architecture -->
+  <script src="src/storage.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/terrain.js"></script>
+  <script src="src/scoring.js"></script>
+  <script src="src/obstacles.js"></script>
+  <script src="src/collision.js"></script>
+  <script src="src/levels.js"></script>
+  <script src="src/player.js"></script>
+  <script src="src/renderer.js"></script>
+  <script src="src/hud.js"></script>
+  <script src="src/game.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
